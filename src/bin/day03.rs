@@ -1,3 +1,5 @@
+use itertools::Itertools;
+
 fn parse(input: &str) -> Vec<Vec<bool>> {
     input
         .lines()
@@ -22,16 +24,14 @@ fn squares(grid: &[Vec<bool>], rotated: bool) -> usize {
                 .map(move |(c, _)| (r as isize, c as isize))
         })
         .collect();
-    let mut count = 0;
-    for (i, &(r1, c1)) in trees.iter().enumerate() {
-        for &(r2, c2) in &trees[i + 1..] {
+    trees
+        .iter()
+        .array_combinations()
+        .filter(|&[&(r1, c1), &(r2, c2)]| {
             let (dr, dc) = (r2 - r1, c2 - c1);
-            if dc > 0 && (dr == 0 || rotated) && tree(r1 + dc, c1 - dr) && tree(r2 + dc, c2 - dr) {
-                count += 1;
-            }
-        }
-    }
-    count
+            dc > 0 && (dr == 0 || rotated) && tree(r1 + dc, c1 - dr) && tree(r2 + dc, c2 - dr)
+        })
+        .count()
 }
 
 fn main() {

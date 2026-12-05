@@ -1,3 +1,4 @@
+use itertools::Itertools;
 use std::collections::HashSet;
 
 fn parse(input: &str) -> Vec<&str> {
@@ -30,7 +31,8 @@ fn by_presses(buttons: &[&str]) -> Vec<Vec<u64>> {
     std::iter::successors(Some(vec![0]), |level| {
         let next: Vec<_> = level
             .iter()
-            .flat_map(|&value| buttons.iter().map(move |button| press(value, button)))
+            .cartesian_product(buttons)
+            .map(|(&value, button)| press(value, button))
             .filter(|&value| seen.insert(value))
             .collect();
         (!next.is_empty()).then_some(next)
